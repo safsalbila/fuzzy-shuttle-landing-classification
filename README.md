@@ -10,25 +10,25 @@ The objective is to classify whether automatic landing (AUTO) or manual landing 
 
 The analysis uses the Shuttle Landing Control dataset from the UCI Machine Learning Repository.
 
-The proposed classifier estimates class-specific categorical membership scores using Laplace smoothing. Individual feature scores are aggregated using geometric aggregation to obtain relative class scores.
+The classifier estimates class-specific categorical membership scores using Laplace smoothing. Individual feature scores are combined through geometric aggregation to obtain relative class scores.
 
-A confidence-based abstention mechanism is incorporated to prevent the model from forcing a classification when the highest relative score does not satisfy the predefined confidence threshold. Such observations are assigned a REVIEW label.
+A confidence-based abstention mechanism is incorporated to prevent the model from forcing a classification when the highest relative score does not meet the predefined confidence threshold. Such observations are assigned a REVIEW label.
 
 The evaluation framework includes:
 
-- Leave-One-Out Cross-Validation (LOOCV).
-- Categorical Naive Bayes comparison.
-- Majority class baseline comparison.
-- Classification performance evaluation.
-- Rule coverage and conflict analysis.
-- Threshold sensitivity analysis.
-- Selective classification evaluation.
+- Leave-One-Out Cross-Validation (LOOCV)
+- Categorical Naive Bayes comparison
+- Majority class baseline comparison
+- Classification performance evaluation
+- Rule coverage and conflict analysis
+- Threshold sensitivity analysis
+- Selective classification evaluation
 
 **This project is intended for academic research and machine learning experimentation. It is not designed, validated, or intended for real-world aircraft or spacecraft flight-control applications.**
 
 ## Dataset
 
-**Source:** [UCI Machine Learning Repository: Shuttle Landing Control](https://archive.ics.uci.edu/dataset/88/shuttle%2Blanding%2Bcontrol)
+**Source:** [UCI Machine Learning Repository: Shuttle Landing Control](https://archive.ics.uci.edu/dataset/88/shuttle+landing+control)
 
 ### Dataset Characteristics
 
@@ -53,9 +53,9 @@ The evaluation framework includes:
 | VISIBILITY | Visibility condition |
 | CLASS | Target classification: AUTO or NOAUTO |
 
-The original dataset uses numerical codes to represent categorical values. These codes are mapped to their corresponding category labels during preprocessing.
+The original dataset uses numerical codes to represent categorical values. These codes are converted into descriptive category labels during preprocessing.
 
-The `*` symbol represents an unspecified condition or don't-care value. It is not treated as an ordinary categorical observation or automatically imputed.
+The asterisk character represents an unspecified condition or don't-care value. It is not treated as an ordinary categorical observation or automatically imputed.
 
 The dataset consists of 15 decision rules rather than 15 independent real-world landing events. This distinction is important when interpreting the analysis and evaluation results.
 
@@ -65,36 +65,39 @@ Shuttle Landing Control [Dataset]. (1988). UCI Machine Learning Repository. http
 
 ## Methodology
 
-The analytical workflow consists of the following stages:
+The analytical workflow consists of the following stages.
 
 ### 1. Data Loading and Validation
 
-The dataset is loaded from a `.data` file or a ZIP archive.
+The dataset is loaded from a DATA file or a ZIP archive.
 
 The notebook performs:
-- File validation.
-- Column structure verification.
-- Dataset integrity checking using SHA-256.
-- Data type inspection.
-- Dataset dimension verification.
+
+- File validation
+- Column structure verification
+- Dataset integrity checking using SHA-256
+- Data type inspection
+- Dataset dimension verification
 
 ### 2. Data Preprocessing
 
 Numerical category codes are converted into descriptive categorical labels.
 
 The preprocessing stage also checks:
-- Invalid category codes.
-- Missing or unspecified values.
-- Target class consistency.
-- Feature category definitions.
+
+- Invalid category codes
+- Missing or unspecified values
+- Target class consistency
+- Feature category definitions
 
 ### 3. Exploratory Data Analysis
 
 Exploratory analysis examines:
-- Target class distribution.
-- Categorical feature characteristics.
-- Feature distribution across target classes.
-- The proportion of don't-care values.
+
+- Target class distribution
+- Categorical feature characteristics
+- Feature distribution across target classes
+- Proportion of don't-care values
 
 The descriptive analysis is interpreted within the context of the 15 available decision rules.
 
@@ -102,89 +105,48 @@ The descriptive analysis is interpreted within the context of the 15 available d
 
 The notebook examines duplicate observations, conflicting labels, rare categories, and rule coverage.
 
-Since `*` represents a don't-care condition, each dataset row can match multiple concrete feature combinations.
+Since the asterisk character represents a don't-care condition, each dataset row can match multiple concrete feature combinations.
 
 The notebook enumerates all possible combinations defined by the categorical feature schema to evaluate:
 
-- Total possible combinations.
-- Covered combinations.
-- Overlapping rule coverage.
-- Conflicting class assignments.
-- Exclusively covered rules.
+- Total possible combinations
+- Covered combinations
+- Overlapping rule coverage
+- Conflicting class assignments
+- Exclusively covered rules
 
 This enumeration is used for structural auditing rather than generating additional training observations.
 
-### 5. Fuzzy-Inspired Categorical Membership Classification
+### 5. Categorical Membership Classification
 
 The primary classifier uses categorical membership-based scoring.
 
 For each feature category, class-specific membership values are estimated from the training data using Laplace smoothing.
 
-The smoothed categorical probability is calculated as:
+The smoothed categorical probability is calculated by dividing the frequency of a category within a target class, plus the smoothing parameter, by the total observed values for that feature and class, plus the smoothing parameter multiplied by the number of valid categories.
 
-\[
-P(v|c,f)=
-\frac{N(v,c,f)+\alpha}
-{N(c,f)+\alpha K_f}
-\]
+The smoothing parameter is set to 1.0.
 
-Where:
+The membership score is normalized against the highest smoothed probability across the target classes for the same feature category.
 
-- \(v\) represents a categorical value.
-- \(c\) represents a target class.
-- \(f\) represents a feature.
-- \(N(v,c,f)\) is the frequency of category \(v\) in class \(c\).
-- \(N(c,f)\) is the number of observed values for feature \(f\) in class \(c\).
-- \(K_f\) is the number of valid categories for feature \(f\).
-- \(\alpha\) is the Laplace smoothing parameter.
-
-The notebook uses:
-
-\[
-\alpha=1.0
-\]
-
-The membership score is normalized against the maximum class-specific smoothed probability:
-
-\[
-\mu(v,c,f)=
-\frac{P(v|c,f)}
-{\max_j P(v|j,f)}
-\]
-
-Individual membership scores are combined using geometric aggregation:
-
-\[
-S_c=
-\exp\left(
-\frac{1}{m}
-\sum_{f \in F_{\mathrm{observed}}}
-\log \mu(v_f,c,f)
-\right)
-\]
-
-Where \(m\) is the number of usable features.
+Individual membership scores are then combined using geometric aggregation. The aggregation uses the average logarithm of the available feature membership scores, followed by an exponential transformation.
 
 The resulting class scores are normalized into relative scores to compare the candidate classes.
 
 The highest relative score determines the raw class prediction.
 
-**Important methodological clarification:** This implementation is a fuzzy-inspired categorical membership-based classifier. It does not implement a conventional Mamdani or Sugeno fuzzy inference system, and it does not perform conventional defuzzification. The term fuzzy-inspired describes its membership-based scoring mechanism.
+**Methodological clarification:** This implementation is a fuzzy-inspired categorical membership-based classifier. It does not implement a conventional Mamdani or Sugeno fuzzy inference system, and it does not perform conventional defuzzification. The term fuzzy-inspired describes its membership-based scoring mechanism.
 
 ### 6. Confidence-Based REVIEW Mechanism
 
 The classifier incorporates a selective classification mechanism.
 
-The primary confidence threshold is:
+The primary confidence threshold is set to 0.60.
 
-\[
-t=0.60
-\]
+The classification procedure follows these rules:
 
-The classification procedure is:
-
-- Assign AUTO when AUTO has the highest relative score and the confidence threshold is satisfied.
-- Assign NOAUTO when NOAUTO has the highest relative score and the confidence threshold is satisfied.
+- Assign AUTO when AUTO has the highest relative score and satisfies the confidence threshold.
+- Assign NOAUTO when NOAUTO has the highest relative score and satisfies the confidence threshold.
 - Assign REVIEW when the highest relative score is below the threshold.
 - Assign REVIEW when no usable feature evidence is available and class priors are not enabled.
 
@@ -212,39 +174,35 @@ The Categorical Naive Bayes model uses fold-specific categorical encoding to pre
 
 The following evaluation metrics are calculated:
 
-- Accuracy.
-- Balanced Accuracy.
-- Macro Precision.
-- Macro Recall.
-- Macro F1-Score.
-- Confusion Matrix.
-- Wilson 95% Confidence Interval for accuracy.
+- Accuracy
+- Balanced Accuracy
+- Macro Precision
+- Macro Recall
+- Macro F1-Score
+- Confusion Matrix
+- Wilson 95% Confidence Interval for accuracy
 
-For the selective classification component, additional metrics are calculated:
+For selective classification, additional metrics are calculated:
 
-- Coverage.
-- Selective Accuracy.
-- Selective Balanced Accuracy.
-- REVIEW Frequency.
+- Coverage
+- Selective Accuracy
+- Selective Balanced Accuracy
+- REVIEW Frequency
 
 Selective accuracy is calculated only from observations that receive AUTO or NOAUTO predictions. It is undefined when all observations receive REVIEW.
 
 ### 9. Threshold Sensitivity Analysis
 
-The notebook investigates the effect of different confidence thresholds:
-
-\[
-t \in \{0.50,0.55,0.60,0.65,0.70\}
-\]
+The notebook investigates the effect of five confidence thresholds: 0.50, 0.55, 0.60, 0.65, and 0.70.
 
 The analysis examines the relationship between:
 
-- Classification coverage.
-- Selective accuracy.
-- Number of REVIEW predictions.
-- Prediction distribution.
+- Classification coverage
+- Selective accuracy
+- Number of REVIEW predictions
+- Prediction distribution
 
-A threshold grid from 0.50 to 0.70 is also used to visualize the changes in classification behavior.
+A threshold grid from 0.50 to 0.70 is also used to visualize changes in classification behavior.
 
 The primary threshold remains 0.60. Alternative thresholds are reported as sensitivity experiments and are not used to retrospectively replace the primary configuration.
 
@@ -252,23 +210,24 @@ The primary threshold remains 0.60. Alternative thresholds are reported as sensi
 
 Four configurations are evaluated using LOOCV:
 
-1. Geometric aggregation without class prior.
-2. Geometric aggregation with class prior.
-3. Product aggregation without class prior.
-4. Product aggregation with class prior.
+1. Geometric aggregation without class prior
+2. Geometric aggregation with class prior
+3. Product aggregation without class prior
+4. Product aggregation with class prior
 
 This comparison investigates how aggregation strategies and class priors affect raw classification performance and selective classification coverage.
 
 ### 11. Result Interpretation and Simulation
 
 The final stages include:
-- Identifying categorical patterns with the largest differences between target classes.
-- Examining membership scores.
-- Reviewing classification errors.
-- Interpreting model comparison results.
-- Demonstrating prediction on one user-defined condition.
 
-The simulation is intended to demonstrate model behavior and is not an operational landing recommendation.
+- Identifying categorical patterns with the largest differences between target classes
+- Examining membership scores
+- Reviewing classification errors
+- Interpreting model comparison results
+- Demonstrating prediction on one user-defined condition
+
+The simulation demonstrates model behavior and is not an operational landing recommendation.
 
 ## Experimental Results
 
@@ -299,7 +258,7 @@ Therefore, the raw classification metrics should not be interpreted as the perfo
 
 ### Interpretation
 
-The fuzzy categorical classifier achieves a Macro F1-score of 0.659, which is higher than the majority baseline but lower than Categorical Naive Bayes.
+The fuzzy categorical classifier achieves a Macro F1-score of 0.659. This is higher than the majority baseline but lower than Categorical Naive Bayes.
 
 However, the primary fuzzy configuration produces zero classification coverage at the selected threshold.
 
@@ -313,38 +272,38 @@ The notebook automatically exports the analysis results into the `autolanding_ou
 
 | File | Description |
 |---|---|
-| `cleaned_data.csv` | Preprocessed categorical dataset. |
-| `loocv_predictions.csv` | LOOCV predictions, class scores, and REVIEW information. |
-| `model_comparison_metrics.csv` | Performance comparison between the three classification approaches. |
-| `sensitivity_variants.csv` | Results from alternative aggregation and prior configurations. |
-| `sensitivity_threshold.csv` | Classification results across different confidence thresholds. |
-| `fuzzy_membership_full_data.csv` | Membership scores estimated using the complete dataset for descriptive inspection. |
-| `missing_value_audit.csv` | Missing and don't-care value audit. |
-| `rule_coverage_audit.csv` | Rule coverage, overlap, and exclusivity information. |
-| `run_summary.json` | Experimental configuration, software versions, and evaluation summary. |
+| `cleaned_data.csv` | Preprocessed categorical dataset |
+| `loocv_predictions.csv` | LOOCV predictions, class scores, and REVIEW information |
+| `model_comparison_metrics.csv` | Performance comparison between the three classification approaches |
+| `sensitivity_variants.csv` | Results from alternative aggregation and prior configurations |
+| `sensitivity_threshold.csv` | Classification results across different confidence thresholds |
+| `fuzzy_membership_full_data.csv` | Membership scores estimated using the complete dataset for descriptive inspection |
+| `missing_value_audit.csv` | Missing and don't-care value audit |
+| `rule_coverage_audit.csv` | Rule coverage, overlap, and exclusivity information |
+| `run_summary.json` | Experimental configuration, software versions, and evaluation summary |
 
 ## Repository Structure
 
 ```text
 fuzzy-shuttle-landing-classification/
-│
-├── notebooks/
-│   └── Fuzzy_Autolanding_Classification_Final.ipynb
-│
-├── autolanding_outputs/
-│   ├── cleaned_data.csv
-│   ├── loocv_predictions.csv
-│   ├── model_comparison_metrics.csv
-│   ├── sensitivity_variants.csv
-│   ├── sensitivity_threshold.csv
-│   ├── fuzzy_membership_full_data.csv
-│   ├── missing_value_audit.csv
-│   ├── rule_coverage_audit.csv
-│   └── run_summary.json
-│
-├── README.md
-├── LICENSE
-└── .gitignore
+|
+|-- notebooks/
+|   |-- Fuzzy_Autolanding_Classification_Final.ipynb
+|
+|-- autolanding_outputs/
+|   |-- cleaned_data.csv
+|   |-- loocv_predictions.csv
+|   |-- model_comparison_metrics.csv
+|   |-- sensitivity_variants.csv
+|   |-- sensitivity_threshold.csv
+|   |-- fuzzy_membership_full_data.csv
+|   |-- missing_value_audit.csv
+|   |-- rule_coverage_audit.csv
+|   |-- run_summary.json
+|
+|-- README.md
+|-- LICENSE
+|-- .gitignore
 ```
 
 ## Technologies
@@ -361,7 +320,7 @@ fuzzy-shuttle-landing-classification/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/safsabila/fuzzy-shuttle-landing-classification.git
+git clone https://github.com/YOUR_USERNAME/fuzzy-shuttle-landing-classification.git
 
 cd fuzzy-shuttle-landing-classification
 ```
@@ -376,7 +335,7 @@ pip install numpy pandas matplotlib scikit-learn jupyter
 
 Download the Shuttle Landing Control dataset from the UCI Machine Learning Repository.
 
-The notebook supports either the original `.data` file or a ZIP archive containing the file `shuttle-landing-control.data`.
+The notebook supports either the original DATA file or a ZIP archive containing the dataset file.
 
 Place the dataset in the repository root or inside a `data/` directory.
 
@@ -388,11 +347,9 @@ Alternatively, run the notebook in Google Colab and upload the dataset when prom
 jupyter notebook
 ```
 
-Open:
+Open the following file:
 
-```text
-notebooks/Fuzzy_Autolanding_Classification_Final.ipynb
-```
+`notebooks/Fuzzy_Autolanding_Classification_Final.ipynb`
 
 Execute the cells sequentially.
 
@@ -406,7 +363,7 @@ Several limitations must be considered:
 
 2. **Rule-Based Data Structure:** Each observation represents a decision rule rather than an independent real-world landing event.
 
-3. **Don't-Care Values:** The `*` symbol represents unspecified conditions. The primary fuzzy classifier excludes these values from membership scoring.
+3. **Don't-Care Values:** The asterisk character represents unspecified conditions. The primary fuzzy classifier excludes these values from membership scoring.
 
 4. **Categorical Membership Assumptions:** The model evaluates feature categories separately and does not explicitly model interactions between combinations of features.
 
