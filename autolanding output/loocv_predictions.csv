@@ -1,0 +1,16 @@
+Fold,Actual,Majority,NaiveBayes,Fuzzy_raw,Fuzzy_decision,Fuzzy_score,Review_reason,Features_used,Unknown_features,Correct_fuzzy
+1,auto,auto,noauto,auto,REVIEW,0.5,tanpa_bukti,0,VISIBILITY,True
+2,noauto,auto,noauto,noauto,REVIEW,0.5116279069767442,skor_di_bawah_ambang,1,STABILITY,True
+3,noauto,auto,noauto,auto,REVIEW,0.5316556746581269,skor_di_bawah_ambang,2,ERROR,False
+4,noauto,auto,noauto,auto,REVIEW,0.5316556746581269,skor_di_bawah_ambang,2,ERROR,False
+5,noauto,auto,auto,auto,REVIEW,0.5837165765791646,skor_di_bawah_ambang,4,SIGN,False
+6,noauto,auto,noauto,noauto,REVIEW,0.5116279069767442,skor_di_bawah_ambang,1,MAGNITUDE,True
+7,auto,auto,auto,auto,REVIEW,0.5867213691012528,skor_di_bawah_ambang,4,,True
+8,auto,auto,auto,auto,REVIEW,0.5867213691012528,skor_di_bawah_ambang,4,,True
+9,auto,auto,auto,auto,REVIEW,0.5189346781371885,skor_di_bawah_ambang,4,,True
+10,auto,auto,auto,auto,REVIEW,0.5382288259379459,skor_di_bawah_ambang,6,,True
+11,auto,auto,auto,auto,REVIEW,0.5382288259379459,skor_di_bawah_ambang,6,,True
+12,auto,auto,auto,auto,REVIEW,0.5549748106440605,skor_di_bawah_ambang,6,,True
+13,auto,auto,auto,auto,REVIEW,0.5549748106440605,skor_di_bawah_ambang,6,,True
+14,noauto,auto,auto,auto,REVIEW,0.5919469894389018,skor_di_bawah_ambang,6,,False
+15,auto,auto,auto,auto,REVIEW,0.5094213328899871,skor_di_bawah_ambang,6,,True

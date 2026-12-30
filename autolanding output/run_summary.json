@@ -1,0 +1,52 @@
+{
+  "n_rows": 15,
+  "class_distribution": {
+    "auto": 9,
+    "noauto": 6
+  },
+  "data_sha256": "a93ffca47434936a33e227ce3f268eaab54794dc0303d08fb8fc3856c5e7174f",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.10.0"
+  },
+  "loocv_metrics": {
+    "Majority baseline": {
+      "Accuracy": 0.6,
+      "Balanced_accuracy": 0.5,
+      "Macro_precision": 0.3,
+      "Macro_recall": 0.5,
+      "Macro_F1": 0.375,
+      "Acc_CI95_low": 0.357464,
+      "Acc_CI95_high": 0.801758
+    },
+    "Categorical Naive Bayes": {
+      "Accuracy": 0.8,
+      "Balanced_accuracy": 0.777778,
+      "Macro_precision": 0.8,
+      "Macro_recall": 0.777778,
+      "Macro_F1": 0.784689,
+      "Acc_CI95_low": 0.548141,
+      "Acc_CI95_high": 0.929526
+    },
+    "Fuzzy categorical": {
+      "Accuracy": 0.733333,
+      "Balanced_accuracy": 0.666667,
+      "Macro_precision": 0.846154,
+      "Macro_recall": 0.666667,
+      "Macro_F1": 0.659091,
+      "Acc_CI95_low": 0.480491,
+      "Acc_CI95_high": 0.891027
+    }
+  },
+  "loocv_fuzzy_coverage": 0.0,
+  "loocv_fuzzy_selective_accuracy": null,
+  "parameters": {
+    "alpha": 1.0,
+    "confidence_threshold": 0.6,
+    "random_state": 42
+  },
+  "safety_note": "Academic proof of concept only. Not for operational flight control."
+}
