@@ -389,6 +389,4 @@ The original dataset remains subject to the terms and attribution requirements o
 
 **Safira Khoirulanisa Salsabila**
 
-Applied Statistics and Computational Studies
-
 Research Interests: Statistical Learning, Machine Learning, and Data-Driven Modeling.
